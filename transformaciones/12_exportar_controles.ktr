@@ -1,0 +1,418 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>12_exportar_controles</name>
+    <description>Exportar datos preparados y controles de calidad</description>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter>
+        <name>DATA_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../datos</default_value>
+        <description>DATA_DIR</description>
+      </parameter>
+      <parameter>
+        <name>OUT_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../resultados</default_value>
+        <description>OUT_DIR</description>
+      </parameter>
+      <parameter>
+        <name>DB_HOST</name>
+        <default_value>localhost</default_value>
+        <description>DB_HOST</description>
+      </parameter>
+      <parameter>
+        <name>DB_PORT</name>
+        <default_value>3306</default_value>
+        <description>DB_PORT</description>
+      </parameter>
+      <parameter>
+        <name>DB_NAME</name>
+        <default_value>almacen</default_value>
+        <description>DB_NAME</description>
+      </parameter>
+      <parameter>
+        <name>DB_USER</name>
+        <default_value>root</default_value>
+        <description>DB_USER</description>
+      </parameter>
+      <parameter>
+        <name>DB_PASSWORD</name>
+        <default_value />
+        <description>Contrasena MySQL, introducir al ejecutar.</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_INICIO</name>
+        <default_value>2020</default_value>
+        <description>ANIO_INICIO</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_FIN</name>
+        <default_value>2022</default_value>
+        <description>ANIO_FIN</description>
+      </parameter>
+      <parameter>
+        <name>FECHA_CORTE</name>
+        <default_value>2026-10-16</default_value>
+        <description>Fecha de actualizacion de currentcat. No representa una fotografia de 2022.</description>
+      </parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+  </info>
+  <connection>
+    <name>Almacen_MySQL</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>${DB_NAME}</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Europe/Madrid</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads />
+  <order>
+    <hop>
+      <from>Consultar lanzamientos_preparados</from>
+      <to>CSV lanzamientos_preparados</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Consultar reentradas_preparadas</from>
+      <to>CSV reentradas_preparadas</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Consultar objetos_orbita_preparados</from>
+      <to>CSV objetos_orbita_preparados</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Consultar incidencias</from>
+      <to>CSV incidencias</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Consultar lanzamientos_preparados</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>100</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <sql>SELECT *,YEAR(fecha) anio,MONTH(fecha) mes FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} ORDER BY fecha,launch_tag</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+  </step>
+  <step>
+    <name>CSV lanzamientos_preparados</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine />
+    <fileNameInField>N</fileNameInField>
+    <fileNameField />
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${OUT_DIR}/lanzamientos_preparados</name>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery />
+    </file>
+    <fields>
+    </fields>
+    <attributes />
+    <cluster_schema />
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>470</xloc>
+      <yloc>100</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Consultar reentradas_preparadas</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>250</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <sql>SELECT *,YEAR(fecha) anio,MONTH(fecha) mes FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} ORDER BY fecha,fila_origen</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+  </step>
+  <step>
+    <name>CSV reentradas_preparadas</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine />
+    <fileNameInField>N</fileNameInField>
+    <fileNameField />
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${OUT_DIR}/reentradas_preparadas</name>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery />
+    </file>
+    <fields>
+    </fields>
+    <attributes />
+    <cluster_schema />
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>470</xloc>
+      <yloc>250</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Consultar objetos_orbita_preparados</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>400</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <sql>SELECT * FROM etl_orbita ORDER BY jcat</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+  </step>
+  <step>
+    <name>CSV objetos_orbita_preparados</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine />
+    <fileNameInField>N</fileNameInField>
+    <fileNameField />
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${OUT_DIR}/objetos_orbita_preparados</name>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery />
+    </file>
+    <fields>
+    </fields>
+    <attributes />
+    <cluster_schema />
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>470</xloc>
+      <yloc>400</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Consultar incidencias</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>550</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <sql>SELECT * FROM etl_incidencias ORDER BY fuente,regla,referencia</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+  </step>
+  <step>
+    <name>CSV incidencias</name>
+    <type>TextFileOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>DOS</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine />
+    <fileNameInField>N</fileNameInField>
+    <fileNameField />
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${OUT_DIR}/incidencias</name>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format />
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery />
+    </file>
+    <fields>
+    </fields>
+    <attributes />
+    <cluster_schema />
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>470</xloc>
+      <yloc>550</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+</transformation>

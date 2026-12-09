@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>00_preparar</name>
+    <description>Preparar tablas de trabajo y reservar ejecucion</description>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter>
+        <name>DATA_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../datos</default_value>
+        <description>DATA_DIR</description>
+      </parameter>
+      <parameter>
+        <name>OUT_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../resultados</default_value>
+        <description>OUT_DIR</description>
+      </parameter>
+      <parameter>
+        <name>DB_HOST</name>
+        <default_value>localhost</default_value>
+        <description>DB_HOST</description>
+      </parameter>
+      <parameter>
+        <name>DB_PORT</name>
+        <default_value>3306</default_value>
+        <description>DB_PORT</description>
+      </parameter>
+      <parameter>
+        <name>DB_NAME</name>
+        <default_value>almacen</default_value>
+        <description>DB_NAME</description>
+      </parameter>
+      <parameter>
+        <name>DB_USER</name>
+        <default_value>root</default_value>
+        <description>DB_USER</description>
+      </parameter>
+      <parameter>
+        <name>DB_PASSWORD</name>
+        <default_value />
+        <description>Contrasena MySQL, introducir al ejecutar.</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_INICIO</name>
+        <default_value>2020</default_value>
+        <description>ANIO_INICIO</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_FIN</name>
+        <default_value>2022</default_value>
+        <description>ANIO_FIN</description>
+      </parameter>
+      <parameter>
+        <name>FECHA_CORTE</name>
+        <default_value>2026-10-16</default_value>
+        <description>Fecha de actualizacion de currentcat. No representa una fotografia de 2022.</description>
+      </parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+  </info>
+  <connection>
+    <name>Almacen_MySQL</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>${DB_NAME}</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Europe/Madrid</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads />
+  <order />
+  <step>
+    <name>Preparar tablas de trabajo y reservar ejecucion</name>
+    <type>ExecSQL</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>N</single_statement>
+    <replace_variables>Y</replace_variables>
+    <quoteString>N</quoteString>
+    <sql>CREATE TABLE IF NOT EXISTS etl_control (id INT PRIMARY KEY, iniciado DATETIME NOT NULL) ENGINE=InnoDB;
+DELETE FROM etl_control;
+INSERT INTO etl_control VALUES (1,NOW());
+CREATE TABLE IF NOT EXISTS etl_raw_current (fila_origen BIGINT NOT NULL, `jcat` TEXT, `deepcat` TEXT, `piece` TEXT, `active` TEXT, `nombre` TEXT, `ddate` TEXT, `estado` TEXT, `oporbit` TEXT) ENGINE=InnoDB;
+DELETE FROM etl_raw_current;
+CREATE TABLE IF NOT EXISTS etl_raw_satcat (fila_origen BIGINT NOT NULL, `jcat` TEXT, `piece` TEXT, `masa_raw` TEXT, `masa_flag` TEXT) ENGINE=InnoDB;
+DELETE FROM etl_raw_satcat;
+CREATE TABLE IF NOT EXISTS etl_raw_launch (fila_origen BIGINT NOT NULL, `launch_tag` TEXT, `familia` TEXT, `base_codigo` TEXT) ENGINE=InnoDB;
+DELETE FROM etl_raw_launch;
+DROP TABLE IF EXISTS etl_raw_sites;
+CREATE TABLE etl_raw_sites (fila_origen BIGINT NOT NULL, `codigo` TEXT, `ucode` TEXT, `tstop` TEXT, `nombre` TEXT, `pais` TEXT, `lon_raw` TEXT, `lat_raw` TEXT) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS etl_raw_ucl_launch (fila_origen BIGINT NOT NULL, `fecha_raw` TEXT, `launch_tag` TEXT, `cohete` TEXT, `base_nombre` TEXT, `lat_raw` TEXT, `lon_raw` TEXT, `bc_raw` TEXT, `co_raw` TEXT, `co2_raw` TEXT, `h2o_raw` TEXT, `al2o3_raw` TEXT, `cly_raw` TEXT, `nox_raw` TEXT) ENGINE=InnoDB;
+DELETE FROM etl_raw_ucl_launch;
+CREATE TABLE IF NOT EXISTS etl_raw_ucl_reentry (fila_origen BIGINT NOT NULL, `fecha_raw` TEXT, `cospar_id` TEXT, `categoria` TEXT, `nombre` TEXT, `al2o3_raw` TEXT, `nox_raw` TEXT, `bc_raw` TEXT, `hcl_raw` TEXT, `cl_raw` TEXT) ENGINE=InnoDB;
+DELETE FROM etl_raw_ucl_reentry;
+CREATE TABLE IF NOT EXISTS etl_incidencias (fuente VARCHAR(40), referencia VARCHAR(255), regla VARCHAR(100), detalle TEXT) ENGINE=InnoDB;
+DELETE FROM etl_incidencias;
+DROP TABLE IF EXISTS etl_orbita;
+CREATE TABLE etl_orbita (fila_origen BIGINT, jcat VARCHAR(12), fecha DATE, tipo_key TINYINT, region_orbital VARCHAR(20), masa_kg DECIMAL(20,3), masa_flag VARCHAR(5), oporbit VARCHAR(20), calidad_masa VARCHAR(30), masa_atipica TINYINT NOT NULL DEFAULT 0, categoria_masa VARCHAR(30)) ENGINE=InnoDB;
+DROP TABLE IF EXISTS etl_reentradas;
+CREATE TABLE etl_reentradas (fila_origen BIGINT, cospar_id VARCHAR(12), cospar_lanzamiento VARCHAR(8), pieza VARCHAR(4), fecha DATE, categoria VARCHAR(4), nombre VARCHAR(120), tipo_key TINYINT, jcat VARCHAR(12), al2o3_t DECIMAL(20,6), nox_t DECIMAL(20,6), bc_t DECIMAL(20,6), hcl_t DECIMAL(20,6), cl_t DECIMAL(20,6)) ENGINE=InnoDB;
+DROP TABLE IF EXISTS etl_lanzamientos;
+CREATE TABLE etl_lanzamientos (fila_origen BIGINT, launch_tag VARCHAR(255), fecha DATE, cohete VARCHAR(255), familia VARCHAR(255), base_codigo VARCHAR(255), base_codigo_original VARCHAR(255), base_nombre VARCHAR(255), pais VARCHAR(255), latitud DECIMAL(20,4), longitud DECIMAL(20,4), bc_t DECIMAL(20,6), co_t DECIMAL(20,6), co2_t DECIMAL(20,6), h2o_t DECIMAL(20,6), al2o3_t DECIMAL(20,6), cly_t DECIMAL(20,6), nox_t DECIMAL(20,6), emision_atipica TINYINT NOT NULL DEFAULT 0, sustancias_atipicas VARCHAR(100)) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS etl_paises (codigo_gcat VARCHAR(10), codigo_iso VARCHAR(5), pais_nombre VARCHAR(120), fuente VARCHAR(60)) ENGINE=InnoDB;
+DELETE FROM etl_paises;
+CREATE TABLE IF NOT EXISTS etl_validacion_reentradas (anio INT, reentradas_gcat INT, fragmentos_kosmos1408 INT, registros_ucl INT, diferencia INT) ENGINE=InnoDB;</sql>
+    <set_params>N</set_params>
+    <arguments />
+  </step>
+</transformation>

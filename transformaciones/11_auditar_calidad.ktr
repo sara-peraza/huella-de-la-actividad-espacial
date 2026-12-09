@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>11_auditar_calidad</name>
+    <description>Registrar ausentes errores y filas rechazadas</description>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter>
+        <name>DATA_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../datos</default_value>
+        <description>DATA_DIR</description>
+      </parameter>
+      <parameter>
+        <name>OUT_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../resultados</default_value>
+        <description>OUT_DIR</description>
+      </parameter>
+      <parameter>
+        <name>DB_HOST</name>
+        <default_value>localhost</default_value>
+        <description>DB_HOST</description>
+      </parameter>
+      <parameter>
+        <name>DB_PORT</name>
+        <default_value>3306</default_value>
+        <description>DB_PORT</description>
+      </parameter>
+      <parameter>
+        <name>DB_NAME</name>
+        <default_value>almacen</default_value>
+        <description>DB_NAME</description>
+      </parameter>
+      <parameter>
+        <name>DB_USER</name>
+        <default_value>root</default_value>
+        <description>DB_USER</description>
+      </parameter>
+      <parameter>
+        <name>DB_PASSWORD</name>
+        <default_value />
+        <description>Contrasena MySQL, introducir al ejecutar.</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_INICIO</name>
+        <default_value>2020</default_value>
+        <description>ANIO_INICIO</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_FIN</name>
+        <default_value>2022</default_value>
+        <description>ANIO_FIN</description>
+      </parameter>
+      <parameter>
+        <name>FECHA_CORTE</name>
+        <default_value>2026-10-16</default_value>
+        <description>Fecha de actualizacion de currentcat. No representa una fotografia de 2022.</description>
+      </parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+  </info>
+  <connection>
+    <name>Almacen_MySQL</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>${DB_NAME}</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Europe/Madrid</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads />
+  <order />
+  <step>
+    <name>Registrar ausentes errores y filas rechazadas</name>
+    <type>ExecSQL</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>N</single_statement>
+    <replace_variables>Y</replace_variables>
+    <quoteString>N</quoteString>
+    <sql>INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'bc_ausente_o_invalido',CONCAT('Original=',COALESCE(r.bc_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.bc_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'co_ausente_o_invalido',CONCAT('Original=',COALESCE(r.co_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.co_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'co2_ausente_o_invalido',CONCAT('Original=',COALESCE(r.co2_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.co2_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'h2o_ausente_o_invalido',CONCAT('Original=',COALESCE(r.h2o_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.h2o_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'al2o3_ausente_o_invalido',CONCAT('Original=',COALESCE(r.al2o3_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.al2o3_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'cly_ausente_o_invalido',CONCAT('Original=',COALESCE(r.cly_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.cly_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_launch',t.launch_tag,'nox_ausente_o_invalido',CONCAT('Original=',COALESCE(r.nox_raw,'NULL'),'; cargado NULL') FROM etl_lanzamientos t JOIN etl_raw_ucl_launch r ON t.fila_origen=r.fila_origen WHERE t.nox_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_reentry',t.cospar_id,'al2o3_ausente_o_invalido',CONCAT('Original=',COALESCE(r.al2o3_raw,'NULL'),'; cargado NULL') FROM etl_reentradas t JOIN etl_raw_ucl_reentry r ON t.fila_origen=r.fila_origen WHERE t.al2o3_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_reentry',t.cospar_id,'nox_ausente_o_invalido',CONCAT('Original=',COALESCE(r.nox_raw,'NULL'),'; cargado NULL') FROM etl_reentradas t JOIN etl_raw_ucl_reentry r ON t.fila_origen=r.fila_origen WHERE t.nox_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_reentry',t.cospar_id,'bc_ausente_o_invalido',CONCAT('Original=',COALESCE(r.bc_raw,'NULL'),'; cargado NULL') FROM etl_reentradas t JOIN etl_raw_ucl_reentry r ON t.fila_origen=r.fila_origen WHERE t.bc_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_reentry',t.cospar_id,'hcl_ausente_o_invalido',CONCAT('Original=',COALESCE(r.hcl_raw,'NULL'),'; cargado NULL') FROM etl_reentradas t JOIN etl_raw_ucl_reentry r ON t.fila_origen=r.fila_origen WHERE t.hcl_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'ucl_reentry',t.cospar_id,'cl_ausente_o_invalido',CONCAT('Original=',COALESCE(r.cl_raw,'NULL'),'; cargado NULL') FROM etl_reentradas t JOIN etl_raw_ucl_reentry r ON t.fila_origen=r.fila_origen WHERE t.cl_t IS NULL;
+INSERT INTO etl_incidencias SELECT 'orbita',o.jcat,'masa_ausente_o_invalida',CONCAT('Original=',COALESCE(s.masa_raw,'NULL'),'; cargado NULL') FROM etl_orbita o LEFT JOIN etl_raw_satcat s ON o.jcat=s.jcat WHERE o.masa_kg IS NULL;
+INSERT INTO etl_incidencias SELECT 'lanzamientos',launch_tag,'fila_rechazada','Fecha, cohete, base o longitud de campo invalida' FROM etl_lanzamientos WHERE fecha IS NULL OR (YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} AND (cohete IS NULL OR base_codigo IS NULL OR CHAR_LENGTH(launch_tag)&gt;10 OR CHAR_LENGTH(cohete)&gt;60 OR CHAR_LENGTH(familia)&gt;60 OR CHAR_LENGTH(base_codigo)&gt;20 OR CHAR_LENGTH(base_nombre)&gt;120 OR CHAR_LENGTH(pais)&gt;80));
+INSERT INTO etl_incidencias SELECT 'reentradas',CAST(fila_origen AS CHAR),'fila_rechazada','Fecha, categoria o identificador invalido' FROM etl_reentradas WHERE fecha IS NULL OR (YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} AND (tipo_key IS NULL OR cospar_id IN ('','-') OR CHAR_LENGTH(cospar_id)&gt;12 OR CHAR_LENGTH(jcat)&gt;10));
+INSERT INTO etl_incidencias SELECT 'orbita',jcat,'fila_rechazada','Tipo, identificador o fecha invalida' FROM etl_orbita WHERE tipo_key IS NULL OR jcat IN ('','-') OR CHAR_LENGTH(jcat)&gt;10 OR fecha IS NULL;
+INSERT INTO etl_incidencias SELECT 'lanzamientos',cohete,'fila_rechazada','Un cohete corresponde a varias familias' FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} GROUP BY cohete HAVING COUNT(DISTINCT familia)&gt;1;
+INSERT INTO etl_incidencias SELECT 'bases',base_codigo,'fila_rechazada','Varias localizaciones o paises para una base; revisar modelo de base movil' FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} GROUP BY base_codigo HAVING COUNT(DISTINCT pais)&gt;1 OR COUNT(DISTINCT latitud)&gt;1 OR COUNT(DISTINCT longitud)&gt;1;
+INSERT INTO etl_incidencias SELECT 'bases',base_codigo,'coordenadas_ausentes','Sin coordenadas validas en sites ni UCL; se conservan como NULL' FROM etl_lanzamientos WHERE latitud IS NULL OR longitud IS NULL;</sql>
+    <set_params>N</set_params>
+    <arguments />
+  </step>
+</transformation>

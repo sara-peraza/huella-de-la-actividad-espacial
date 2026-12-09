@@ -1,0 +1,167 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>14_definir_carga</name>
+    <description>Definir carga atomica con rollback y validacion</description>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter>
+        <name>DATA_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../datos</default_value>
+        <description>DATA_DIR</description>
+      </parameter>
+      <parameter>
+        <name>OUT_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../resultados</default_value>
+        <description>OUT_DIR</description>
+      </parameter>
+      <parameter>
+        <name>DB_HOST</name>
+        <default_value>localhost</default_value>
+        <description>DB_HOST</description>
+      </parameter>
+      <parameter>
+        <name>DB_PORT</name>
+        <default_value>3306</default_value>
+        <description>DB_PORT</description>
+      </parameter>
+      <parameter>
+        <name>DB_NAME</name>
+        <default_value>almacen</default_value>
+        <description>DB_NAME</description>
+      </parameter>
+      <parameter>
+        <name>DB_USER</name>
+        <default_value>root</default_value>
+        <description>DB_USER</description>
+      </parameter>
+      <parameter>
+        <name>DB_PASSWORD</name>
+        <default_value />
+        <description>Contrasena MySQL, introducir al ejecutar.</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_INICIO</name>
+        <default_value>2020</default_value>
+        <description>ANIO_INICIO</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_FIN</name>
+        <default_value>2022</default_value>
+        <description>ANIO_FIN</description>
+      </parameter>
+      <parameter>
+        <name>FECHA_CORTE</name>
+        <default_value>2026-10-16</default_value>
+        <description>Fecha de actualizacion de currentcat. No representa una fotografia de 2022.</description>
+      </parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+  </info>
+  <connection>
+    <name>Almacen_MySQL</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>${DB_NAME}</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Europe/Madrid</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads />
+  <order />
+  <step>
+    <name>Definir carga atomica con rollback y validacion</name>
+    <type>ExecSQL</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>Y</single_statement>
+    <replace_variables>Y</replace_variables>
+    <quoteString>N</quoteString>
+    <sql>CREATE PROCEDURE etl_cargar_almacen()
+BEGIN
+ DECLARE n BIGINT DEFAULT 0;
+ DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+ IF ${ANIO_INICIO}&gt;${ANIO_FIN} THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Periodo invalido'; END IF;
+ SELECT COUNT(*) INTO n FROM etl_incidencias WHERE regla IN ('fila_rechazada','clave_repetida');
+ IF n&gt;0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Revisar etl_incidencias antes de cargar'; END IF;
+ SELECT COUNT(*) INTO n FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN};
+ IF n=0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Periodo sin lanzamientos'; END IF;
+ SELECT COUNT(*) INTO n FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN};
+ IF n=0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Periodo sin reentradas'; END IF;
+ SELECT COUNT(*) INTO n FROM etl_orbita;
+ IF n=0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Catalogo orbital vacio'; END IF;
+ START TRANSACTION;
+ INSERT INTO dim_tipo_objeto VALUES (1,'A','Satélite activo',FALSE),(2,'P','Satélite inactivo',TRUE),(3,'R','Etapa de cohete',TRUE),(4,'D','Fragmento',TRUE),(5,'C','Componente',TRUE)
+ ON DUPLICATE KEY UPDATE codigo=VALUES(codigo),nombre=VALUES(nombre),es_basura=VALUES(es_basura);
+ INSERT INTO dim_fecha (fecha_key,fecha,anio,mes)
+ SELECT DISTINCT CAST(DATE_FORMAT(fecha,'%Y%m%d') AS UNSIGNED),fecha,YEAR(fecha),MONTH(fecha) FROM
+ (SELECT fecha FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN}
+ UNION SELECT fecha FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN}
+ UNION SELECT CAST('${FECHA_CORTE}' AS DATE)) f
+ ON DUPLICATE KEY UPDATE anio=VALUES(anio),mes=VALUES(mes);
+ INSERT INTO dim_cohete (nombre,familia) SELECT cohete,MAX(familia) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} GROUP BY cohete
+ ON DUPLICATE KEY UPDATE familia=VALUES(familia);
+ INSERT INTO dim_base (codigo,nombre,pais,pais_nombre,latitud,longitud)
+ SELECT l.base_codigo,MAX(l.base_nombre),MAX(l.pais),MAX(p.pais_nombre),MAX(l.latitud),MAX(l.longitud)
+ FROM etl_lanzamientos l LEFT JOIN etl_paises p ON l.pais=p.codigo_gcat
+ WHERE YEAR(l.fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} GROUP BY l.base_codigo
+ ON DUPLICATE KEY UPDATE nombre=VALUES(nombre),pais=VALUES(pais),pais_nombre=VALUES(pais_nombre),latitud=VALUES(latitud),longitud=VALUES(longitud);
+ DELETE f FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN};
+ DELETE f FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN};
+ DELETE FROM fact_objeto_orbita;
+ INSERT INTO fact_lanzamiento (launch_tag,fecha_key,cohete_key,base_key,bc_t,co_t,co2_t,h2o_t,al2o3_t,cly_t,nox_t,emision_atipica,sustancias_atipicas)
+ SELECT l.launch_tag,d.fecha_key,c.cohete_key,b.base_key,l.bc_t,l.co_t,l.co2_t,l.h2o_t,l.al2o3_t,l.cly_t,l.nox_t,l.emision_atipica,l.sustancias_atipicas
+ FROM etl_lanzamientos l JOIN dim_fecha d ON l.fecha=d.fecha JOIN dim_cohete c ON l.cohete=c.nombre JOIN dim_base b ON l.base_codigo=b.codigo
+ WHERE YEAR(l.fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN};
+ INSERT INTO fact_reentrada (cospar_id,cospar_lanzamiento,pieza,nombre_objeto,fecha_key,tipo_key,jcat,al2o3_t,nox_t,bc_t,hcl_t,cl_t)
+ SELECT r.cospar_id,r.cospar_lanzamiento,r.pieza,r.nombre,d.fecha_key,r.tipo_key,r.jcat,r.al2o3_t,r.nox_t,r.bc_t,r.hcl_t,r.cl_t
+ FROM etl_reentradas r JOIN dim_fecha d ON r.fecha=d.fecha WHERE YEAR(r.fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN} ORDER BY r.fila_origen;
+ INSERT INTO fact_objeto_orbita (jcat,fecha_corte_key,tipo_key,region_orbital,masa_kg,calidad_masa,categoria_masa,masa_atipica)
+ SELECT jcat,CAST(DATE_FORMAT(fecha,'%Y%m%d') AS UNSIGNED),tipo_key,region_orbital,masa_kg,calidad_masa,categoria_masa,masa_atipica FROM etl_orbita;
+ DELETE FROM dim_base   WHERE base_key   NOT IN (SELECT base_key   FROM fact_lanzamiento);
+ DELETE FROM dim_cohete WHERE cohete_key NOT IN (SELECT cohete_key FROM fact_lanzamiento);
+ SELECT (SELECT COUNT(*) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COUNT(*) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN}) INTO n;
+ IF n&lt;&gt;0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre de lanzamientos'; END IF;
+ SELECT (SELECT COUNT(*) FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COUNT(*) FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN}) INTO n;
+ IF n&lt;&gt;0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre de reentradas'; END IF;
+ SELECT (SELECT COUNT(*) FROM fact_objeto_orbita)-(SELECT COUNT(*) FROM etl_orbita) INTO n;
+ IF n&lt;&gt;0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre de objetos'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.bc_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(bc_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento bc'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.co_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(co_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento co'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.co2_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(co2_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento co2'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.h2o_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(h2o_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento h2o'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.al2o3_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(al2o3_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento al2o3'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.cly_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(cly_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento cly'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.nox_t),0) FROM fact_lanzamiento f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(nox_t),0) FROM etl_lanzamientos WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_lanzamiento nox'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.al2o3_t),0) FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(al2o3_t),0) FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_reentrada al2o3'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.nox_t),0) FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(nox_t),0) FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_reentrada nox'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.bc_t),0) FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(bc_t),0) FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_reentrada bc'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.hcl_t),0) FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(hcl_t),0) FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_reentrada hcl'; END IF;
+IF ABS((SELECT COALESCE(SUM(f.cl_t),0) FROM fact_reentrada f JOIN dim_fecha d ON f.fecha_key=d.fecha_key WHERE d.anio BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})-(SELECT COALESCE(SUM(cl_t),0) FROM etl_reentradas WHERE YEAR(fecha) BETWEEN ${ANIO_INICIO} AND ${ANIO_FIN})) &gt; 0.000001 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Descuadre emisiones fact_reentrada cl'; END IF;
+ COMMIT;
+END</sql>
+    <set_params>N</set_params>
+    <arguments />
+  </step>
+</transformation>

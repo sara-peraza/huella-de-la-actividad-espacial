@@ -1,0 +1,823 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>02_leer_satcat</name>
+    <description>Leer cabecera real, recortar espacios, seleccionar campos y ordenar con trazabilidad</description>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter>
+        <name>DATA_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../datos</default_value>
+        <description>DATA_DIR</description>
+      </parameter>
+      <parameter>
+        <name>OUT_DIR</name>
+        <default_value>${Internal.Entry.Current.Directory}/../resultados</default_value>
+        <description>OUT_DIR</description>
+      </parameter>
+      <parameter>
+        <name>DB_HOST</name>
+        <default_value>localhost</default_value>
+        <description>DB_HOST</description>
+      </parameter>
+      <parameter>
+        <name>DB_PORT</name>
+        <default_value>3306</default_value>
+        <description>DB_PORT</description>
+      </parameter>
+      <parameter>
+        <name>DB_NAME</name>
+        <default_value>almacen</default_value>
+        <description>DB_NAME</description>
+      </parameter>
+      <parameter>
+        <name>DB_USER</name>
+        <default_value>root</default_value>
+        <description>DB_USER</description>
+      </parameter>
+      <parameter>
+        <name>DB_PASSWORD</name>
+        <default_value />
+        <description>Contrasena MySQL, introducir al ejecutar.</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_INICIO</name>
+        <default_value>2020</default_value>
+        <description>ANIO_INICIO</description>
+      </parameter>
+      <parameter>
+        <name>ANIO_FIN</name>
+        <default_value>2022</default_value>
+        <description>ANIO_FIN</description>
+      </parameter>
+      <parameter>
+        <name>FECHA_CORTE</name>
+        <default_value>2026-10-16</default_value>
+        <description>Fecha de actualizacion de currentcat. No representa una fotografia de 2022.</description>
+      </parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+  </info>
+  <connection>
+    <name>Almacen_MySQL</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>${DB_NAME}</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>Europe/Madrid</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+    </attributes>
+  </connection>
+  <notepads />
+  <order>
+    <hop>
+      <from>Leer satcat</from>
+      <to>Seleccionar campos</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Seleccionar campos</from>
+      <to>Ordenar por fila de origen</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Ordenar por fila de origen</from>
+      <to>Cargar zona de trabajo</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Leer satcat</name>
+    <type>TextFileInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field />
+    <accept_stepname />
+    <separator>	</separator>
+    <enclosure />
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar />
+    <header>Y</header>
+    <nr_headerlines>2</nr_headerlines>
+    <footer>N</footer>
+    <nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped>
+    <nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged>
+    <nr_lines_per_page>80</nr_lines_per_page>
+    <nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field />
+    <rownum>Y</rownum>
+    <rownumByFile>N</rownumByFile>
+    <rownum_field>fila_origen</rownum_field>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length>Characters</length>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${DATA_DIR}/satcat.tsv</name>
+      <filemask />
+      <exclude_filemask />
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>None</compression>
+    </file>
+    <filters>
+    </filters>
+    <fields>
+      <field>
+        <name>JCAT</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Satcat</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Launch_Tag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Piece</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Type</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Name</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>PLName</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>LDate</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Parent</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>SDate</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Primary</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>DDate</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Status</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Dest</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Owner</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>State</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Manufacturer</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Bus</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Motor</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Mass</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>MassFlag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>DryMass</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>DryFlag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>TotMass</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>TotFlag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Length</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>LFlag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Diameter</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>DFlag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Span</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>SpanFlag</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Shape</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>ODate</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Perigee</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>PF</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Apogee</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>AF</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>Inc</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>IF</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>OpOrbit</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>OQUAL</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+      <field>
+        <name>AltNames</name>
+        <type>String</type>
+        <format />
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>both</trim_type>
+        <nullif />
+        <ifnull />
+        <position>-1</position>
+        <repeat>N</repeat>
+      </field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field />
+    <file_error_message_field />
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field />
+    <error_fields_field />
+    <error_text_field />
+    <bad_line_files_destination_directory />
+    <bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory />
+    <error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory />
+    <line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName />
+    <pathFieldName />
+    <hiddenFieldName />
+    <lastModificationTimeFieldName />
+    <uriNameFieldName />
+    <rootUriNameFieldName />
+    <extensionFieldName />
+    <sizeFieldName />
+    <attributes />
+    <cluster_schema />
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>80</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Seleccionar campos</name>
+    <type>SelectValues</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>300</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <fields>
+      <field>
+        <name>fila_origen</name>
+        <rename>fila_origen</rename>
+        <length>-2</length>
+        <precision>-2</precision>
+      </field>
+      <field>
+        <name>JCAT</name>
+        <rename>jcat</rename>
+        <length>-2</length>
+        <precision>-2</precision>
+      </field>
+      <field>
+        <name>Piece</name>
+        <rename>piece</rename>
+        <length>-2</length>
+        <precision>-2</precision>
+      </field>
+      <field>
+        <name>Mass</name>
+        <rename>masa_raw</rename>
+        <length>-2</length>
+        <precision>-2</precision>
+      </field>
+      <field>
+        <name>MassFlag</name>
+        <rename>masa_flag</rename>
+        <length>-2</length>
+        <precision>-2</precision>
+      </field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <remove />
+    <meta />
+  </step>
+  <step>
+    <name>Ordenar por fila de origen</name>
+    <type>SortRows</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>540</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>etl</prefix>
+    <sort_size>100000</sort_size>
+    <free_memory>20</free_memory>
+    <compress>N</compress>
+    <unique_rows>N</unique_rows>
+    <fields>
+      <field>
+        <name>fila_origen</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+    </fields>
+  </step>
+  <step>
+    <name>Cargar zona de trabajo</name>
+    <type>TableOutput</type>
+    <description />
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <GUI>
+      <xloc>790</xloc>
+      <yloc>150</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <connection>Almacen_MySQL</connection>
+    <schema />
+    <table>etl_raw_satcat</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <tablename_in_field>N</tablename_in_field>
+    <return_keys>N</return_keys>
+    <fields>
+      <field>
+        <column_name>fila_origen</column_name>
+        <stream_name>fila_origen</stream_name>
+      </field>
+      <field>
+        <column_name>jcat</column_name>
+        <stream_name>jcat</stream_name>
+      </field>
+      <field>
+        <column_name>piece</column_name>
+        <stream_name>piece</stream_name>
+      </field>
+      <field>
+        <column_name>masa_raw</column_name>
+        <stream_name>masa_raw</stream_name>
+      </field>
+      <field>
+        <column_name>masa_flag</column_name>
+        <stream_name>masa_flag</stream_name>
+      </field>
+    </fields>
+  </step>
+</transformation>
