@@ -1,0 +1,238 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "http://example.org/espacio/geo/CCSFS",
+      "@type": "GeoCoordinates",
+      "latitude": 28.46,
+      "longitude": -80.54
+    },
+    {
+      "@id": "http://example.org/espacio/lanzamiento/2020-007",
+      "@type": "Event",
+      "about": {
+        "@id": "http://example.org/espacio/cohete/Electron"
+      },
+      "additionalProperty": [
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab197"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab198"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab199"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab200"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab201"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab202"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab203"
+        }
+      ],
+      "identifier": "2020-007",
+      "location": {
+        "@id": "http://example.org/espacio/base/MAHIA"
+      },
+      "startDate": {
+        "@type": "xsd:date",
+        "@value": "2020-01-31"
+      }
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab197",
+      "@type": "PropertyValue",
+      "name": "Cly",
+      "unitText": "t",
+      "value": 0.0
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab198",
+      "@type": "PropertyValue",
+      "name": "CO",
+      "unitText": "t",
+      "value": 0.454836
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab199",
+      "@type": "PropertyValue",
+      "name": "NOx",
+      "unitText": "t",
+      "value": 0.049699
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab200",
+      "@type": "PropertyValue",
+      "name": "BC",
+      "unitText": "t",
+      "value": 0.078366
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab201",
+      "@type": "PropertyValue",
+      "name": "H2O",
+      "unitText": "t",
+      "value": 3.971628
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab202",
+      "@type": "PropertyValue",
+      "name": "CO2",
+      "unitText": "t",
+      "value": 9.799357
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab203",
+      "@type": "PropertyValue",
+      "name": "Al2O3",
+      "unitText": "t",
+      "value": 0.0
+    },
+    {
+      "@id": "http://example.org/espacio/geo/MAHIA",
+      "@type": "GeoCoordinates",
+      "latitude": -39.2609,
+      "longitude": 177.8655
+    },
+    {
+      "@id": "http://example.org/espacio/base/CCSFS",
+      "@type": "Place",
+      "containedInPlace": {
+        "@id": "http://example.org/espacio/pais/US"
+      },
+      "geo": {
+        "@id": "http://example.org/espacio/geo/CCSFS"
+      },
+      "name": "Cape Canaveral Space Force Station, Eastern Test Range"
+    },
+    {
+      "@id": "http://example.org/espacio/pais/US",
+      "@type": "Country",
+      "name": "US"
+    },
+    {
+      "@id": "http://example.org/espacio/cohete/Falcon_9_FT5",
+      "@type": "Vehicle",
+      "category": "Falcon 9",
+      "name": "Falcon 9 FT5"
+    },
+    {
+      "@id": "http://example.org/espacio/base/MAHIA",
+      "@type": "Place",
+      "containedInPlace": {
+        "@id": "http://example.org/espacio/pais/NZ"
+      },
+      "geo": {
+        "@id": "http://example.org/espacio/geo/MAHIA"
+      },
+      "name": "Rocket Lab Launch Complex 1, Onenui Station, Mahia Peninsula"
+    },
+    {
+      "@id": "http://example.org/espacio/lanzamiento/2020-001",
+      "@type": "Event",
+      "about": {
+        "@id": "http://example.org/espacio/cohete/Falcon_9_FT5"
+      },
+      "additionalProperty": [
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1345"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1346"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1347"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1348"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1349"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1350"
+        },
+        {
+          "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1351"
+        }
+      ],
+      "identifier": "2020-001",
+      "location": {
+        "@id": "http://example.org/espacio/base/CCSFS"
+      },
+      "startDate": {
+        "@type": "xsd:date",
+        "@value": "2020-01-07"
+      }
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1345",
+      "@type": "PropertyValue",
+      "name": "H2O",
+      "unitText": "t",
+      "value": 179.841134
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1346",
+      "@type": "PropertyValue",
+      "name": "CO2",
+      "unitText": "t",
+      "value": 448.074035
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1347",
+      "@type": "PropertyValue",
+      "name": "Al2O3",
+      "unitText": "t",
+      "value": 0.0
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1348",
+      "@type": "PropertyValue",
+      "name": "NOx",
+      "unitText": "t",
+      "value": 2.333693
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1349",
+      "@type": "PropertyValue",
+      "name": "Cly",
+      "unitText": "t",
+      "value": 0.0
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1350",
+      "@type": "PropertyValue",
+      "name": "CO",
+      "unitText": "t",
+      "value": 17.830505
+    },
+    {
+      "@id": "_:n2865b7db60634bbe86a73e451e4c367ab1351",
+      "@type": "PropertyValue",
+      "name": "BC",
+      "unitText": "t",
+      "value": 3.511482
+    },
+    {
+      "@id": "http://example.org/espacio/pais/NZ",
+      "@type": "Country",
+      "name": "NZ"
+    },
+    {
+      "@id": "http://example.org/espacio/cohete/Electron",
+      "@type": "Vehicle",
+      "category": "Electron",
+      "name": "Electron"
+    }
+  ]
+}
